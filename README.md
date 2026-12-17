@@ -45,6 +45,10 @@ What works today.
 - **共享核心**：网页 GUI、headless CLI 和 JavaScript 函数接口使用同一份纯函数状态逻辑；不依赖 GUI 点击来运行模拟核心。  
   **Shared core:** the web GUI, headless CLI, and JavaScript function interface use the same pure state logic; the mock core does not depend on GUI clicks.
 
+## 视频成片复审 / Final video review
+
+[可复用的成片复审提示词 / Reusable final-video review prompt](docs/video-review-prompt.md)：以完整导出为准，核对几何、叙事、声音与证据，边修边验，最后整片复审。
+
 ## 音乐与声音演示
 Audio and music demos.
 
