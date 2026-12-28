@@ -15,6 +15,14 @@ python cats.py
 
 测试素材只有扫频、人工脉冲与色板，不是原片。需要复用自己的素材时，按示例 JSON 指定本地文件：`song` 为有权使用的参考音频，`tap_audio` 为真实敲击音频，`flat_video` 为主画面，`tap_video` 为已做所需脱敏的采样近景。近景与敲击需共用时间零点；可选 `subtitles` 是本地 SRT，`subtitle_offset` 用于平移字幕时间，`video_offset` 用于把主画面对准参考音频。所有时间单位均为秒。将 `stages` 放到乐句边界，最后以 `cats_at` 指定猫咪入场时间。生产模式默认迭代 66 次，长片会比较慢；可用 `--end` 截到指定时刻检查。传 `--font` 和 `--font-index` 可更换字库。把 `--mix-cache` 指向一个新的本地文件可保存中间结果，换素材或时间轴时不要复用旧缓存。
 
+要加上源素材开场和片尾，可从上面的视频继续：
+
+```sh
+python finish.py --config demo/fixture.json --core demo/output.mp4 --intro-start 1 --intro-duration 2 --out demo/final.mp4
+```
+
+开场只播同步的原始敲击声，画面继续使用已脱敏的近景。可另传 `--art`，把你有权使用的本地原画做成片尾卡；图片不随本项目分发。
+
 ## 具体做了什么
 
 - 参考音频用来提取短时频谱幅度和起音时刻；真实敲击用来初始化相位、调整频谱包络与叠加短瞬态。原曲只在标明的原曲对照段播放，之后不把它的 PCM 或原相位混入。
