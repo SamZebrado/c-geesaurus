@@ -56,6 +56,12 @@ Audio and music demos.
 
 Open **Audio & Music** in the demo: run the offline audio-comic mock, hear an in-browser synthetic guide tone, or step through a fictional music-video timeline. WORLD processing runs locally, not in the browser. There is no speech recognition, image generation, or video rendering on this site.
 
+## 动作提取与精细建模 / Motion extraction & detailed 3D
+
+[动作提取、解剖约束、模型验收与重定向工作流](MOTION_RETARGETING.md) 记录独立三维制作中的可复用做法、失败案例、多人跟踪与接触验收合同。它是后续开发规格，不意味着当前 Demo 已能自动动作捕捉、建模或渲染。
+
+The [motion extraction and anatomy-aware retargeting workflow](MOTION_RETARGETING.md) documents reusable production practices and validation gates for future implementation; it is not an automatic motion-capture or rendering feature of the current demo.
+
 ## 独立音频子模块
 Standalone audio submodule.
 
