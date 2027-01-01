@@ -18,7 +18,7 @@
 
 ### 2.1 以参考图为定装基准，从空网格重建 / Reference-first mesh reconstruction
 
-**实物先导已完成；跨模型独立复现尚在进行。** 当已有低精度模型的整体造型不对时，不再把它作为形状基准逐点迁就。批准的多视角角色设定是最终外观的目标；复用旧工程的坐标约定、可验证骨骼知识或工具链，不等于复用错误的几何。
+**实物先导已完成；同角色、同标定的源码无旧网格复现已验证。新角色泛化尚待验证。** 当已有低精度模型的整体造型不对时，不再把它作为形状基准逐点迁就。批准的多视角角色设定是最终外观的目标；复用旧工程的坐标约定、可验证骨骼知识或工具链，不等于复用错误的几何。
 
 1. **冻结参考与标注**：使用合法自备的正、侧、背、斜四格参考，记录原始尺寸、不可见处和视角不一致。自审参考是否具有正确的肢体、衣物、道具及角色身份，不合格视角不作为建模目标。按同一尺度量颅宽、脸颊、喙根/尖、眼心、后脑、颈中线、肩背、躯干宽厚、折翼轮廓及足部，提取独立的轮廓和部件掩模。不要把生图当扫描数据。
 2. **重建干净的可编辑三维体**：以正面宽度、侧面纵向轮廓和后视横宽等截面建立连续体表，并用斜视检验深度和遮挡；自然协调互相冲突的视角，而不是改变局部配准把误差藏掉。分层建立连续头颈、眼眶与眼睑、喙、鸟体、具有体积的翼床、不同长度和弧度的飞羽、覆羽、足和独立衣物。服装层有袖窿、实际带路、褶皱、厚度和体表间隙。头颈羽毛方向、密度和长度应沿局部曲面逐区变化，不使用规则鱼鳞或噪声凹凸来代替羽毛结构。
@@ -27,9 +27,9 @@
 5. **接触独立验收，再绑定动作**：实物先导在每侧翼内面各抽 481 个固定网格点，衣面最近距离中位数约 10 降至 1.19 模型毫米；首次贴近造成 1,035 对相交三角形，局部退让后重开工程验证静态翼衣、翼身未检出交面。距离抽样不能证明整翼贴合，静态零交面也不能证明动态无穿模。下一道独立门是衣物沿压力方向有限压下、侧向让开、回弹、翼根和羽层在原动作中的连续接触，不靠整体移翼、缩羽或删除快速动作规避。
 6. **同机位材质与真实模型保存**：交可编辑网格、建模源码/参数、参考图校验值（私有记录）、相机矩阵、分区掩模、逐角原渲、指标、失败变体及软件版本。先小分辨率短转台，再同机位高清静帧；转台只说明静模从多角度可见，不是动画验收。只有静模达到观感与解剖评审、随后动作/衣物/支撑/时序均通过，才扩展连续动画。原文件、旧模型和候选各自保留。
 
-**可复用交付合同：** 给下一执行者同一合法参考、参数化建模程序与部件掩模、可核验输出和失败案例，不仅给自然语言提示词或最终 .blend。独立执行者应在干净目录从参考与代码重建而非直接打开旧成品；保存命令、依赖版本、输出哈希和同角度实际渲染。只有真复现才宣称更换执行模型依然达到质量基准。当前已有较接近参考的可编辑静模；6.2 Astra 的独立复现尚未有结果，不能把较高档模型的成果归给它。通用方法、无私有素材的实现和合成测试可以公开；原角色图、视频、工程和识别数据不随本文发布。
+**可复用交付合同：** 给下一执行者同一合法参考、参数化建模程序与部件掩模、可核验输出和失败案例，不仅给自然语言提示词或最终 .blend。独立执行者应在干净目录从参考与代码重建而非直接打开旧成品；保存命令、依赖版本、输出哈希和同角度实际渲染。只有真复现才宣称更换执行模型依然达到质量基准。当前已有较接近参考的可编辑静模；由 6.2 Astra Ultra 在独立干净目录仅使用原参考图、已有手工校准的参数和源码重新构建，无旧 .blend 作为输入。Blender 4.3.2 CPU Cycles 实测四视实色、灰模、部件图共 12 张，1254×1254 解码 RGBA 逐像素与原先导相同；求值网格 1,262,384 顶点和 2,264,162 三角的坐标与索引哈希一致，32 行分区指标及静态接触报告一致。不宣称 PNG 文件字节完全相同，也不宣称任意新参考图自动重建。原截面、眼喙及羽列仍需要针对各人设独立标定；可公开的参数化泛化测试另外验收。通用方法、无私有素材的实现和合成测试可以公开；原角色图、视频、工程和识别数据不随本文发布。
 
-English: Treat approved multi-view design images as appearance targets, not scans or incremental constraints from a rejected low-detail mesh. Reconstruct an editable continuous body from aligned sections, then separately create facial features, volumetric wings/feathers, feet, clothing and attachments. Render matched neutral clay, shaded and part-ID views; inspect per-feature IoU, boundary distances and landmarks, as well as close-up appearance. Preserve rejected variations and distinguish static contact from dynamic pressure/recovery. Validate the reproducible reference-to-mesh build in a clean environment before claiming portability across AI models. This is an independently reproducible-workflow target grounded in a real static pilot, not a claim that cross-model reproduction or full animation has already passed.
+English: Treat approved multi-view design images as appearance targets, not scans or incremental constraints from a rejected low-detail mesh. Reconstruct an editable continuous body from aligned sections, then separately create facial features, volumetric wings/feathers, feet, clothing and attachments. Render matched neutral clay, shaded and part-ID views; inspect per-feature IoU, boundary distances and landmarks, as well as close-up appearance. Preserve rejected variations and distinguish static contact from dynamic pressure/recovery. Validate the reproducible reference-to-mesh build in a clean environment before claiming portability across AI models. This is an independently reproducible-workflow target grounded in a real static pilot, not a claim of generalization to a new character or full animation. A clean source-only rebuild of the same calibrated subject by an independent 6.2 Astra Ultra worker reproduced all 12 decoded views and evaluated mesh hashes exactly; the calibrated subject-specific inputs are still necessary.
 
 ## 3. 动作重定向与约束
 
