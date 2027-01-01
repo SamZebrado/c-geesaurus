@@ -53,6 +53,8 @@ Reference-driven modeling, motion reconstruction and retargeting
 - 真实喙结构须有自然合口状态和张开范围；先检查上下喙静态接触与动态分离，原声停顿/可确认闭口区间回到合口，不能仅以音量控制张喙或把零碰撞当能闭合。场景车辆同样检查轮轴垂直于滚动面、轮胎与轮毂共轴、前轮转向与实际车体航向、滚动速度/路面及脚或翼接触；对认可远景补同相位中近机位而非重做景别。
 - 全帧核交面、翼轴长度、关节活动、足漂移、角色遮挡与出框。少数姿态抽检可用于快速迭代，但不能证明整段合格。被动关节活动范围不是真实主动舞蹈的充分条件。
 
+**脚滑与实际接触相位：** 不只测脚掌中心，旋转绕趾会被漏检。对相邻帧均处于近地阈值内的同一批足底顶点测世界平面位移，逐帧报告P95、最大值与样本数、足底接触面积；同点数显著减少或落点改幅过大时，即使滑移下降也须重新验证原动作。分段接触约束只锁真实支撑阶段，保留转脚、换支撑、离地及落地；不把几何阈值当成地面反力实测。
+
 ### 3.4 逐人逐动作核对表（包括对话表演）
 |源人体动作|鸟类等效表达与验收|
 |---|---|
@@ -75,6 +77,8 @@ Reference-driven modeling, motion reconstruction and retargeting
 
 **接触、拓扑与形变须同时验收。** 一次衣料位置约束使非邻接自交清零，但仍有衣翼交、袖缘脱开，局部长度超过初始的2.7倍；另一修法修正接触后又破坏羽轴定长。对布片分别核缝合与固定端、内外层厚度、连续碰撞、正反面、长度/主伸及压力回弹；每个子步骤后、整套约束结束后重新测重叠区域和前后帧。道具距翼面仅约0.5mm并且无穿模，也未必有可信握持；还需实际相对两侧接触、支撑法向、受力/松手相位和真实相机所见。测试的部件、时间与检测类型须列清，避免把局部零交当作全片通过。以上是已实际出现的特定候选反例，不是通用效果保证。每轮除了旧缺陷回归，还应扩大真实源时段覆盖，以唯一源PTS区间而非重复版本帧数衡量完片进度。
 
+**逐帧同步不能只核容器时长。** 先保留真实源时间基和原始PTS，按确切帧序号构造诊断对照，不先向下取整到毫秒或强行补帧。曾有一份全部解码成功的对照，绝大多数画面仍偏一帧。用同一局部灰度配准/图像差分比较 t−1、t、t+1，必要时与源像素及无损渲染分别核；相邻近重复帧应报告鉴别不确定性。音频独立核偏移和包边界；新增覆盖只计唯一源时段，不计对照、重渲及未验片为正式进度。
+
 每镜头保存原素材校验、版本、建模及动作源码、相机、分区掩模、逐角原渲、参数、依赖和可恢复工程。原始文件只读、保留失败和前版；重开实际工程而非只检查脚本。全片前可先批量小分辨率先导，按可恢复短批渲染，最后核独立解码帧和输出，禁止把未保存的中间过程视为已完成。
 
 ### 4.1 交付合同（合成示例）
@@ -88,9 +92,12 @@ Reference-driven modeling, motion reconstruction and retargeting
 ### 5.1 鸟类形态和关节
 Harvey et al. (2022), *Birds can transition between stable and unstable states via wing morphing*, Nature 603, 648–653, [DOI](https://doi.org/10.1038/s41586-022-04477-8), [开放原文](https://pmc.ncbi.nlm.nih.gov/articles/PMC8942853/), [作者数据](https://github.com/charvey23/AvInertia)。数据包含加拿大鹅的被动翼关节范围；须使用对应物种和原论文三点角度定义。被动范围不保证主动动作或观感。实际应用才写入项目报告、必要时片尾，不以引用代替实测。
 
+- Stowers, Matloff & Lentink (2017), [How pigeons couple three-dimensional elbow and wrist motion to morph their wings](https://doi.org/10.1098/rsif.2017.0224)，[作者实验室原文](https://lentinklab.com/wp-content/uploads/2022/06/1510366770_2017-avian-morphing-stowers.pdf)：标本骨骼测量显示肘腕折展是三维联动，腕部还有局部滑移。借此检查分级骨架与翼端响应；鸽子标本的角度和被动条件不能直接移给其他鸟类或主动舞蹈。
+
 ### 5.2 人体动作拟合与重定向研究
 
 - Gleicher (1998), [Retargeting Motion to New Characters](https://graphics.cs.wisc.edu/Papers/1998/Gle98/)：以时空约束求解动作转接，保原动作频率特征；原主要对象是同骨架结构、不同肢段长度的角色，不能直接保证人到鸟成立。
+- Kovar, Schreiner & Gleicher (2002), [Footskate cleanup for motion capture editing](https://graphics.cs.wisc.edu/Papers/2002/KSG02/)：标记支撑阶段再优化足部约束，减少编辑后足滑并平滑过渡；实际先导借用分段支撑、共享落点的思想，未完整复现求解器，仍需核脚滑、腾空、腿长与衣物碰撞是否同时改善。
 - Akhter & Black (CVPR 2015), [Pose-Conditioned Joint Angle Limits for 3D Human Pose Reconstruction](https://www.cv-foundation.org/openaccess/content_cvpr_2015/html/Akhter_Pose-Conditioned_Joint_Angle_2015_CVPR_paper.html)：以动捕数据建立姿态依赖的关节活动范围模型，说明关节范围不应只按独立恒定角度截断；仍须核特定人体及目标动作的适用性。
 - Shimada et al. (SIGGRAPH Asia 2020), [PhysCap](https://vcai.mpi-inf.mpg.de/projects/PhysCap/)：单目观测、时空一致的逆运动学和物理优化结合，考虑脚地接触、重力与生物力学合理性；其单人假设、跟踪和环境条件不一定适用于多人遮挡舞台。
 - Rempe et al. (ICCV 2021), [HuMoR](https://geometry.stanford.edu/projects/humor/)，[原论文方法](https://openaccess.thecvf.com/content/ICCV2021/papers/Rempe_HuMoR_3D_Human_Motion_Model_for_Robust_Pose_Estimation_ICCV_2021_paper.pdf)，[补充 §8–9](https://geometry.stanford.edu/projects/humor/supp.html)：从带噪、部分可见观测拟合人体运动先验与接触；补充展示复杂舞蹈、高加速度及窗口接续，也展示严重遮挡和错检失败。此为潜在人体动作拟合最直接的参照；不将其学习先验称为完整生物力学真值。
