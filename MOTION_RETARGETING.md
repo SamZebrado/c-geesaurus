@@ -22,6 +22,26 @@
 
 鸟翼参考研究的适用范围要分清：Harvey et al. (2022), *Birds can transition between stable and unstable states via wing morphing*, Nature 603, 648–653, [DOI](https://doi.org/10.1038/s41586-022-04477-8), [开放原文](https://pmc.ncbi.nlm.nih.gov/articles/PMC8942853/)，[作者数据](https://github.com/charvey23/AvInertia)。研究包括加拿大鹅翼关节被动活动范围；需实读定义与对应物种数据后才可定量用于本项目，不能把被动运动范围当成主动舞蹈的常态。当引用研究中的羽毛或关节数据时，在实际验收报告和必要的片尾声明中标明真正实施的约束及来源；未用数据不能声称已通过。
 
+### 3.1 关键动作的多视角生图与实模闭环
+
+生图与三维渲染是两种不同的证据。先把连续表演拆成有意义的关键动作及过渡（例如接物、转身、起身、目光转移、情绪反应），不需要每一帧都生成图片。
+
+1. **候选人设与分镜**：先定人物身份、身体比例、服装和场景，生写实的正、侧、背、斜视参考；对多人场景记录每位角色自己的动作及反应，不只记录主角。不使用未获授权的私有原片、音频或可识别素材作为公开示例。
+2. **关键姿态参考**：针对每个动作生同一人设、同一姿态的多视角参考，记录动作意图、支撑足、头颈与翼的位置、遮挡及道具接触。生成彼此矛盾的视角必须标明或重做，不能把生成的背面当成真实单目影像测得的背面。
+3. **实际同姿渲染**：使用同一个可编辑三维模型，在每个对应视角设置匹配的相机、尺度、姿态和光照；逐角并排比较生成参考与真实模型渲染。角色轮廓、羽毛层次、关节走向、接触位置、表情与可辨认的动作方向应分别验收。不要镜像、换机位、用滤镜或裁切来掩盖模型问题，也不要用生成图代替实渲。
+4. **连续动作验收**：参考图只负责关键姿态的方向和审美；关键动作之间仍落实连续轨迹、真实快动作与检测异常区分、速度和节奏、支撑/道具接触、几何穿插、逐帧身份核对。最终以可编辑源、实际连续渲染及正常速度和半速回放为依据。单一关键帧或几张生成图不是整段动画通过的证据。
+
+### 3.2 解剖约束与观看感受的双重验收
+
+- **不要照搬厘米**：人体的 5 cm 肩位移与鹅体的 5 cm 并不必然具有相同视觉强度。源与目标各自以稳定的身体、头部或肢体尺度归一，比较相对位移、局部角度、画面轮廓变化、速度峰和动作时序；显式标注使用的尺度、投影相机与遮挡范围。
+- 先以物种实际的肩、肘、腕、颈、髋、膝、跗关节及足趾可动范围作为硬约束，再以语义、观看力度及节奏为软目标。若单一翼关节在合理范围内仍显幅度不足，允许由颈部转动、躯干倾斜、足步、重心和翼的组合补足；不要拉长羽轴、增设人类肱二头肌或将翅膀变成手臂。应同时检查幅度过大和不足，不能一律增幅。
+- 人的眼神、面部表情与手势应转为动物可读的眼睑、凝视、嘴喙、颈部、翼和重心组合。表演人物的听、看、等待、迟疑、接话等也需独立处理。保留动作功能而非复制人类面部器官。
+- 道具动作要验证实际接触、支撑和放开，避免只有接近的静态外观。多角色或机位切换时独立确认身份；检测置信度高不保证关节属于正确人物。
+
+### 3.3 真实绑定表优先于推测的层级规则
+
+在实际独立转接试验中，按羽毛层号统一绑定近翼会把原模型的胸部肩底羽错误地带随翅膀，导致衣物穿插。先用原模型的逐羽父级与权重核对，再用同一姿势、同一机位及精确三角面相交检查定位。局部硬抬羽片虽可能避开衣物，却可能引入邻羽的新穿插；优先恢复正确父级，并保留真正正常的覆盖、叠片和贴近接触。试验已见纠正父级后局部真实相交消失，但这是特定羽根及特定运动的结果，不能宣称整只动物、所有动作和所有衣服都已无穿模。后续模型须按自己的真实绑定数据复核，不宜无差别套补丁。
+
 ## 4. 可检验交付合同
 
 每条镜头建议保存：
@@ -38,4 +58,4 @@
 
 ## English summary
 
-The workflow is a design contract, not an implemented feature of the current demo. Pin source video, PTS, character identities, asset versions and permissions; track each performer independently, with visible/inferred/missing observations, foot contacts, joint trajectories, velocity/acceleration peaks and timing. Monocular footage cannot uniquely recover 3D pose or force. Rebuild anatomical proportions and joints rather than stretching a mesh; retarget motion semantics using species-appropriate limits, IK, body-weight transfer and feather/cloth deformation. Separate visual approval, geometric collisions, anatomically plausible motion, temporal fidelity, camera and lighting. Use same-camera comparisons and complete decode checks. Keep short verified pilots and edit-ready assets, distinguish real measurements from assumptions, cite only research actually applied, and preserve originals. Private media, personal records and credentials must not be committed to the public repository.
+The workflow is a design contract, not an implemented feature of the current demo. Pin source video, PTS, character identities, asset versions and permissions; track each performer independently, with visible/inferred/missing observations, foot contacts, joint trajectories, velocity/acceleration peaks and timing. Monocular footage cannot uniquely recover 3D pose or force. Rebuild anatomical proportions and joints rather than stretching a mesh; retarget motion semantics using species-appropriate limits, IK, body-weight transfer and feather/cloth deformation. Separate visual approval, geometric collisions, anatomically plausible motion, temporal fidelity, camera and lighting. Generate multi-view design references per meaningful key action, then compare real renders of the same editable model in matching views; keep generative references separate from measurements. Evaluate anatomically plausible motion and perceived amplitude separately using body-normalized displacement, projected silhouette and timing; compensate through coordinated neck, trunk, footwork, weight shift and wing motion rather than copying human centimetres. Inspect actual feather-parent bindings and exact contact geometry. Use same-camera comparisons and complete decode checks. Keep short verified pilots and edit-ready assets, distinguish real measurements from assumptions, cite only research actually applied, and preserve originals. Private media, personal records and credentials must not be committed to the public repository.
