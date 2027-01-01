@@ -1,81 +1,70 @@
-# 动作提取与精细三维建模工作流 / Motion capture & detailed 3D retargeting
+# 参考驱动的精细三维建模、动作与验收
+Reference-driven modeling, motion reconstruction and retargeting
 
-**状态：制作经验与后续实现合同，非当前网页的已实现功能。** 现有 C. Geesaurus Demo 仍是离线 Mock；本文记录独立三维制作实践、可复用验收和待实现模块。不得据此宣称具备自动真人动作捕捉、Blender 渲染或真实视频生成能力。
+**范围与状态：** 这是独立三维制作的实践手册与实现合同。C. Geesaurus 当前网页仍是离线 Mock；不据本文宣称自动动捕、三维生成或 Blender 渲染服务已集成。私有原片、角色图、工程、个人信息和凭证不公开。新增经验优先归入以下对应章节，而非不断追加零散日志。
 
-## 1. 从分镜到可测运动
+## 1. 总体流程：先定装，再绑定，再验全片
 
-- 固定素材版本、帧率、实际 PTS、裁切起止、镜头方向及参考来源；原文件只读，派生动作、模型、渲染和音轨各自独立版本。可先逐帧检查源视频，再决定是否抽帧，不能仅凭几张图片或舞蹈印象编动作。
-- 多人画面必须具有独立且持续的 track ID，分别记录主体与各陪衬人物，不用一套姿态加时间偏移替代。记录关键帧和帧间运动，无观测或遮挡明确标记，不把插值当实测。
-- 观测包括头/颈、肩带、肩、肘、腕、腰/骨盆、髋、膝、踝/跗关节、脚掌及落脚点。记录局部关节方向、三点夹角、躯干倾转、左右体重转移、摆动路径、起止和停顿。力度以可观测的位移、速度与加速度峰值、反向制动和动作幅度描述；单目画面不能唯一恢复三维关节角或力/力矩。
-- 对低置信度帧先寻找前后可见证据并人工修标，保留原检测、补值与修正来源。用时间戳对齐关键动作与速度峰，不能把整体加速或两首不同音乐的节拍当成动作真实改变。先验证静音画面；如有授权的用户原音，另存同步审看版，不能未经授权抓取或重建音乐。
+|阶段|主要输出|进入下一阶段的条件|
+|---|---|---|
+|素材与设计|原素材时间轴、分镜、逐角色多视角设定、关键姿势、场景和道具图|素材合法可用；人物形态、服装、关键动作、镜头不自相矛盾|
+|参考驱动建模|真实可编辑网格、拓扑、骨架、羽衣层、场地和道具|同尺度多视角实渲与参考在整体和局部上都接近；无明显静态穿模|
+|人体运动恢复|原观测、低通对照、受人体约束的状态拟合、遮挡标记|源片真实急动、全身节奏、接触和身份在证据范围内得到保留|
+|物种重定向|各角色的骨骼及全身轨迹、衣物和道具接触|物种实际活动范围、相对幅度、语义与节奏、支撑相符|
+|短片到全片|关键动作/转台、同机位先导、全片和复现包|逐帧检查、运动观感、音画同步、可恢复性均核实|
 
-## 2. 从概念图到精细模型
+角色、场景及道具使用相同的参考—实体—多角度实渲验收原则。不要把好看的生成图、动捕表、静态转台、少数漂亮帧或低码率样片当成已通过全片。
 
-- 角色概念图应包含同尺度正、背、侧、三分之四视角、无衣轮廓、衣着、关节伸屈与剧情特有动作。场景另有多角度、地图及道具接触视图。概念图本身不是三维扫描；先测比例、轮廓与标记色，记录图与图之间不一致之处。
-- 改变身形必须同步重设关节、重心、骨骼长度、动作和服装；不能只拉长脖子和腿。用实际网格、蒙皮和渲染比对，而非单看生成图。头颈交界用连续曲面和真实阴影验收，不藏接缝、不做分节球柱。
-- 鸟类的翼根、肘、腕、翼尖和人类手臂不一一等价。鹅翼应具自然渐缩、非等长飞羽、近翼次级羽、连续层叠覆羽；不能画成矩形、两张纸、大刀片、人类二头肌或羊毛大衣。肘腕联动、羽轴长度、局部弯扭和相邻羽片滑移由骨骼及蒙皮约束；不以羽毛随意独立扭曲补偿错误的骨架。
-- 先构建无衣鸟体和合理的鸟类后肢（髋、膝、跗间关节、趾），再作服装层、红羽或其他身份特征、衣摆/羽毛随动。模型着色、碰撞和骨架分别验，不能用滤镜或挪相机掩盖穿插。非鸟类物种同样要先核其自身解剖。
+## 2. 建模：由批准的参考图重建，不迁就失败网格
 
-### 2.1 以参考图为定装基准，从空网格重建 / Reference-first mesh reconstruction
+### 2.1 设计、视角与三维几何
+- 先生成或取得健康、合法自备的同尺度正、背、侧、斜视概念图，无衣轮廓、衣着、关节伸屈和关键表演姿势；场景另备地图、多角度和道具接触视图。逐角色确认身份、肢体数量、羽翼、道具及服装无畸形（例如背包确实在背后）。多角度生成图不是扫描或实测隐藏面；矛盾处标明或重做。
+- 固定参考版本，量颅宽、脸颊、喙根和尖、眼心、后脑、颈中线、肩背、躯干横纵厚度、折翼和足。原体形明显失败时重新建立连续三维截面，而非修旧网格的几个参数。融合正侧背截面，斜视检验体积、遮挡与深度。变化身形时同时重设骨骼长度、关节位置、重心和衣物。
+- 按真实结构分层建立头颈连续曲面、眼眶眼睑、喙、躯干、具有体积的翼床及逐羽根、足和独立衣物。避免球柱拼接、颈分节、头顶规则刮痕、硬纸翼及人类二头肌。羽毛方向、长度、曲率及密度须沿局部曲面变化，不能用纹理或噪声遮掩结构。
+- 翼有肩肘腕、渐缩、非等长飞羽、内翼次级羽和连续多层覆羽；真实羽轴弧长及局部弯扭、相邻羽列滑移应合理。模型姿态与鸟类后肢（髋、膝、跗、趾）协调，衣物有袖窿、厚度、接触、褶皱与真实带路，场景实体同样必须真正建模，不能只用贴板。
 
-**实物先导已完成；同角色、同标定的源码无旧网格复现已验证。新角色泛化尚待验证。** 当已有低精度模型的整体造型不对时，不再把它作为形状基准逐点迁就。批准的多视角角色设定是最终外观的目标；复用旧工程的坐标约定、可验证骨骼知识或工具链，不等于复用错误的几何。
+### 2.2 同机位逐部位测量与视觉闭环
+1. 固定相机、尺度、姿态及光线，原渲灰模、材质实色、部件 ID，输出每个角色、每个重要姿态的正侧背斜高清对照。明确相机假设、参考矛盾、可见和不可见区域；只用刚性/尺度配准，不非刚性变形图像以掩盖偏差。某先导相机为等效正交、方位0°/90°/180°/50°、俯角0.072 rad，仅是该先导的校准假设。
+2. 记录全身和头喙、颈、翼、足的 silhouette IoU、双向边缘距离均值/P95（像素及身长归一）、关键点误差、颈背曲率及遮挡。所有特征区都看真实局部高清图，不以全局平均替代；颜色与光照和几何独立检验。比较未压缩静帧和解码帧，区分几何精度、蒙皮、灯光采样与视频编码。
+3. 新候选改善一个视角而显著损害另一视角、出现畸形或漏翼时撤回并保存反例；不能靠缩羽、挪相机、裁切、换机位或滤镜。保留设置、失败变体、实际模型、真实相机及复现数据。
+4. 静态形状过关才进入关键动作；短转台只证明真实静模多角度可见。翼贴衣时不仅要无交面，还要接触间隙、衣物压下、侧向让开和回弹合理，之后以动态验证。不能用静态零交面推断整片不穿模。
 
-1. **冻结参考与标注**：使用合法自备的正、侧、背、斜四格参考，记录原始尺寸、不可见处和视角不一致。自审参考是否具有正确的肢体、衣物、道具及角色身份，不合格视角不作为建模目标。按同一尺度量颅宽、脸颊、喙根/尖、眼心、后脑、颈中线、肩背、躯干宽厚、折翼轮廓及足部，提取独立的轮廓和部件掩模。不要把生图当扫描数据。
-2. **重建干净的可编辑三维体**：以正面宽度、侧面纵向轮廓和后视横宽等截面建立连续体表，并用斜视检验深度和遮挡；自然协调互相冲突的视角，而不是改变局部配准把误差藏掉。分层建立连续头颈、眼眶与眼睑、喙、鸟体、具有体积的翼床、不同长度和弧度的飞羽、覆羽、足和独立衣物。服装层有袖窿、实际带路、褶皱、厚度和体表间隙。头颈羽毛方向、密度和长度应沿局部曲面逐区变化，不使用规则鱼鳞或噪声凹凸来代替羽毛结构。
-3. **实际相机校准与多视图闭环**：先固定同尺度相机和姿态；原先导采用可复现的等效正交相机方位 0°、90°、180°、50°、俯角 0.072 rad，允许整幅水平平移；这些是该先导的制作假设，非所有生成图的真实相机或固定参数。每个视角实渲无凹凸灰模、正常材质及部件 ID；量全身及头喙、颈、可见翼、足的轮廓 IoU、双向最近边距均值/P95 和关键点像素误差。相机不匹配或不可见区域明确记录。全身 IoU 高不代表眼神、羽缘或内翼的体积正确，必须独立看特征区和局部高清原图。
-4. **保留反例而非单指标选版**：真实白鹅先导四视全身 IoU 为 .951/.942/.949/.860，但前斜视头喙仅 .738、可见翼 .671、足 .587，尚不能认为完整定装结束。另一套重建令斜视翼区由 .669 到 .711，却令背面 .701 降到 .617，因此被撤回。保存两种几何、固定相机和指标；颜色修正与几何修正分开验证。不要用全局平均分掩盖单部位失败。
-5. **接触独立验收，再绑定动作**：实物先导在每侧翼内面各抽 481 个固定网格点，衣面最近距离中位数约 10 降至 1.19 模型毫米；首次贴近造成 1,035 对相交三角形，局部退让后重开工程验证静态翼衣、翼身未检出交面。距离抽样不能证明整翼贴合，静态零交面也不能证明动态无穿模。下一道独立门是衣物沿压力方向有限压下、侧向让开、回弹、翼根和羽层在原动作中的连续接触，不靠整体移翼、缩羽或删除快速动作规避。
-6. **同机位材质与真实模型保存**：交可编辑网格、建模源码/参数、参考图校验值（私有记录）、相机矩阵、分区掩模、逐角原渲、指标、失败变体及软件版本。先小分辨率短转台，再同机位高清静帧；转台只说明静模从多角度可见，不是动画验收。只有静模达到观感与解剖评审、随后动作/衣物/支撑/时序均通过，才扩展连续动画。原文件、旧模型和候选各自保留。
+## 3. 动作：先恢复可信的人体运动，再转译为动物
 
-**可复用交付合同：** 给下一执行者同一合法参考、参数化建模程序与部件掩模、可核验输出和失败案例，不仅给自然语言提示词或最终 .blend。独立执行者应在干净目录从参考与代码重建而非直接打开旧成品；保存命令、依赖版本、输出哈希和同角度实际渲染。只有真复现才宣称更换执行模型依然达到质量基准。当前已有较接近参考的可编辑静模；由 6.2 Astra Ultra 在独立干净目录仅使用原参考图、已有手工校准的参数和源码重新构建，无旧 .blend 作为输入。Blender 4.3.2 CPU Cycles 实测四视实色、灰模、部件图共 12 张，1254×1254 解码 RGBA 逐像素与原先导相同；求值网格 1,262,384 顶点和 2,264,162 三角的坐标与索引哈希一致，32 行分区指标及静态接触报告一致。不宣称 PNG 文件字节完全相同，也不宣称任意新参考图自动重建。原截面、眼喙及羽列仍需要针对各人设独立标定；可公开的参数化泛化测试另外验收。通用方法、无私有素材的实现和合成测试可以公开；原角色图、视频、工程和识别数据不随本文发布。
+### 3.1 源观测与关键动作
+- 固定授权源片、实际帧率/PTS、镜头、起止和素材版本；保留原始关键点、各人持续轨迹 ID、置信度、遮挡和缺测。不要用同一姿态加时间偏移替代多人；遮挡处结合前后可见动作反推，明确标注推测、插值、观测。
+- 按实际动作相位标记头/颈、肩肘腕、胸与骨盆、髋膝踝、脚掌/支撑、目光和表情、道具接触，记录位移、速度、加速度峰、反向制动和停顿。只从实际画面可见量讨论运动效果；单目无法唯一估计三维、力矩或肌力。
+- 对有意义的动作及过渡生成多视角目标姿势（非逐帧生图替代运动），审支持足、视线、翼的方向、幅度和接触。生成视角仅作为审美/姿态参照，不冒充源片真值。多人场景还要有其他人的听、看、等待、迟疑与反应。
 
-**公开可执行组件：** [`tools/reference_model_qa/`](tools/reference_model_qa/) 包含 RGBA 视角比较、连续比例变形和两套可执行合成测试。独立复现工作另从空场景生成一个短颈、圆颊的合成实验变体，冠顶四视下降 30 px，正脸宽 65→79 px，衣领以下四视 IoU 1.000，静态翼衣/翼身未检出交面，网格哈希不同。这只验证在已标定程序中改变几何参数有效且未扰动受保护区域，不是对未见新角色的完整参考拟合，也不替换获认可原模型。
+### 3.2 降噪不等于抹平真实的快动作
+目前为待验证的通用实现路线。把估计器的关节作为观测而非直接动画驱动。先固定个体尺度和身体段长度，以关节活动范围及姿态相关约束、地面/道具接触、时序连续性、实际视频证据共同拟合潜在人类运动。候选目标可包含置信度加权重投影误差、速度/加速度平滑惩罚和关键相位锚定；旋转使用连续或合适表示，切镜、冲击和遮挡分开处理。
 
-English: Treat approved multi-view design images as appearance targets, not scans or incremental constraints from a rejected low-detail mesh. Reconstruct an editable continuous body from aligned sections, then separately create facial features, volumetric wings/feathers, feet, clothing and attachments. Render matched neutral clay, shaded and part-ID views; inspect per-feature IoU, boundary distances and landmarks, as well as close-up appearance. Preserve rejected variations and distinguish static contact from dynamic pressure/recovery. Validate the reproducible reference-to-mesh build in a clean environment before claiming portability across AI models. This is an independently reproducible-workflow target grounded in a real static pilot, not a claim of generalization to a new character or full animation. A clean source-only rebuild of the same calibrated subject by an independent 6.2 Astra Ultra worker reproduced all 12 decoded views and evaluated mesh hashes exactly; the calibrated subject-specific inputs are still necessary.
+**三路同源验收：** 原始驱动、记录实际采样率和截止频率/阶数/边界处理的低通（离线可用零相位）、人体约束拟合三种，在同一模型、相机和时间轴上并列。对比真实急动、头转、躯干起伏、屈膝、接物、速度峰和接触时刻；去除无依据抖动而保留灵巧动作。正常速度、半速和关键源帧共同检查。质量报告列误差、缺测覆盖、标注与拟合状态。未运行真实验证前不报告自动拟合精度。
 
-## 3. 动作重定向与约束
+### 3.3 目标物种、动态接触与观感
+- 不复制人体厘米或关节角。按稳定身体、头部或肢段尺度归一相对位移、局部角度、投影轮廓和速度；明确相机与遮挡。先守物种解剖约束，再以动作语义、观感力度与节奏为软目标，利用颈、躯干、足步、重心与翼协同补足幅度，而非拉羽或造人类臂。颈部皮肤与羽毛须连续切线、曲率。
+- 保持身体段长度，肩肘腕联动、逆运动学、物种关节范围、脚底支撑和重量转移。道具接触、放开与惯性、衣物压缩及回弹单独检查；必须逐角色保真实表演的节奏。表情用眼睑、凝视、嘴喙、颈、翼、重心表达，而非复制人类五官。
+- 先查实际绑定/逐羽父级及蒙皮，而非按层号推测。胸肩底羽误跟翼会产生穿插；硬抬某根羽可造成邻羽碰撞。处理应区分必要羽根嵌入、正常覆盖滑移和真正可见穿模。优先正确蒙皮及衣物局部形变，不整体挪翼、不缩羽、不删除动作。
+- 全帧核交面、翼轴长度、关节活动、足漂移、角色遮挡与出框。少数姿态抽检可用于快速迭代，但不能证明整段合格。被动关节活动范围不是真实主动舞蹈的充分条件。
 
-保持动作语义、节奏与视觉力度，不移植人体数值关节角硬套到动物。用局部坐标系、目标骨架关节限制、逆运动学、足底接触、重心转移、低置信度动作标记和相邻帧连续性重定向；三角色分别求解。用正侧背固定视角和最终摄影机对照。对于不可实现的人类姿态，采用同语义的动物改编而非强扭超过解剖范围。
+## 4. 摄影、产出与复现
 
-鸟翼参考研究的适用范围要分清：Harvey et al. (2022), *Birds can transition between stable and unstable states via wing morphing*, Nature 603, 648–653, [DOI](https://doi.org/10.1038/s41586-022-04477-8), [开放原文](https://pmc.ncbi.nlm.nih.gov/articles/PMC8942853/)，[作者数据](https://github.com/charvey23/AvInertia)。研究包括加拿大鹅翼关节被动活动范围；需实读定义与对应物种数据后才可定量用于本项目，不能把被动运动范围当成主动舞蹈的常态。当引用研究中的羽毛或关节数据时，在实际验收报告和必要的片尾声明中标明真正实施的约束及来源；未用数据不能声称已通过。
+**分层验收**：先锁同机位与光照诊断几何，再验证摄影、远景、特写、可见性、观众注意与画面过渡。将出框、自己衣物遮挡、其他人物遮挡分开量；不能拿一次露脸掩盖另一演员。实际解码独立帧、帧率、时长、源片 PTS 对齐都要核。源音轨仅在用户提供且允许编辑时保留另存同步版；不得外取或重建保护音乐。静音测试与有声审看各有独立证据。
 
-### 3.1 关键动作的多视角生图与实模闭环
+每镜头保存原素材校验、版本、建模及动作源码、相机、分区掩模、逐角原渲、参数、依赖和可恢复工程。原始文件只读、保留失败和前版；重开实际工程而非只检查脚本。全片前可先批量小分辨率先导，按可恢复短批渲染，最后核独立解码帧和输出，禁止把未保存的中间过程视为已完成。
 
-生图与三维渲染是两种不同的证据。先把连续表演拆成有意义的关键动作及过渡（例如接物、转身、起身、目光转移、情绪反应），不需要每一帧都生成图片。
+### 4.1 交付合同（合成示例）
+```json
+{"shot_id":"fictional-shot-001","source":{"sha256":"<source hash>","timebase":"<actual PTS>","start_s":0,"end_s":6},"characters":[{"track_id":"lead","rig_version":"<pinned version>","annotations":"<versioned joint observations>","contacts":"<foot/object contact intervals>","retarget":"<mapping and constraints>"}],"render":{"variant":"pilot","fps":30,"width":1080,"height":1920,"audio_mode":"silent"},"qa":{"decode":"pending","motion_match":"pending","silhouette":"pending","collision":"pending","human_review":"pending"}}
+```
 
-1. **候选人设与分镜**：先定人物身份、身体比例、服装和场景，生写实的正、侧、背、斜视参考；对多人场景记录每位角色自己的动作及反应，不只记录主角。不使用未获授权的私有原片、音频或可识别素材作为公开示例。
-2. **关键姿态参考**：针对每个动作生同一人设、同一姿态的多视角参考，记录动作意图、支撑足、头颈与翼的位置、遮挡及道具接触。生成彼此矛盾的视角必须标明或重做，不能把生成的背面当成真实单目影像测得的背面。
-3. **实际同姿渲染**：使用同一个可编辑三维模型，在每个对应视角设置匹配的相机、尺度、姿态和光照；逐角并排比较生成参考与真实模型渲染。角色轮廓、羽毛层次、关节走向、接触位置、表情与可辨认的动作方向应分别验收。不要镜像、换机位、用滤镜或裁切来掩盖模型问题，也不要用生成图代替实渲。
-4. **连续动作验收**：参考图只负责关键姿态的方向和审美；关键动作之间仍落实连续轨迹、真实快动作与检测异常区分、速度和节奏、支撑/道具接触、几何穿插、逐帧身份核对。最终以可编辑源、实际连续渲染及正常速度和半速回放为依据。单一关键帧或几张生成图不是整段动画通过的证据。
+无真实素材、声音或个人信息。逐镜保模型、动作、接触、镜头、帧轴及验收版本，未通过项明确列出。
 
-**逐角色像素级形状验收（新增要求，待实际批量验证）**：同一人设的每个角色、每个关键姿态分别输出无损高分辨率实渲和参考对照，不只挑主角。校准相机、姿态、尺度和可见标记后叠加轮廓蒙版；记录 silhouette IoU、边缘距离（像素及身长归一）、头颈中线、颈背曲率、关键比例及遮挡差异。明确分辨率、对齐基准和允许的刚性/尺度变换，不以非刚性变形参考或目标来消除真实偏差。颜色和纹理差异受生成参考、光线、遮挡及材质影响，需要分别诊断；像素差不等同模型错误，生成图也不是真实三维扫描。把同机位未压缩实渲与编码后的解码帧比较，分离网格/蒙皮/羽毛造型问题、灯光采样及视频缩放压缩；放大图像不是增加模型细节。保留每位角色的前后叠图、量化结果和未过项目，不能用单个代表角色或漂亮视角替代全部验收。
+## 5. 研究依据与使用边界
+### 5.1 鸟类形态和关节
+Harvey et al. (2022), *Birds can transition between stable and unstable states via wing morphing*, Nature 603, 648–653, [DOI](https://doi.org/10.1038/s41586-022-04477-8), [开放原文](https://pmc.ncbi.nlm.nih.gov/articles/PMC8942853/), [作者数据](https://github.com/charvey23/AvInertia)。数据包含加拿大鹅的被动翼关节范围；须使用对应物种和原论文三点角度定义。被动范围不保证主动动作或观感。实际应用才写入项目报告、必要时片尾，不以引用代替实测。
 
-For each character, align matched rendered/reference views and overlay silhouettes; report IoU, boundary distances in pixels and normalized units, neck/back shape and landmark proportions. Compare lossless stills with decoded video to separate asset quality from compression, lighting and sampling. Do not use nonrigid alignment to hide mesh errors or assume generated pixels are ground truth.
-
-### 3.2 解剖约束与观看感受的双重验收
-
-- **不要照搬厘米**：人体的 5 cm 肩位移与鹅体的 5 cm 并不必然具有相同视觉强度。源与目标各自以稳定的身体、头部或肢体尺度归一，比较相对位移、局部角度、画面轮廓变化、速度峰和动作时序；显式标注使用的尺度、投影相机与遮挡范围。
-- 先以物种实际的肩、肘、腕、颈、髋、膝、跗关节及足趾可动范围作为硬约束，再以语义、观看力度及节奏为软目标。若单一翼关节在合理范围内仍显幅度不足，允许由颈部转动、躯干倾斜、足步、重心和翼的组合补足；不要拉长羽轴、增设人类肱二头肌或将翅膀变成手臂。应同时检查幅度过大和不足，不能一律增幅。
-- 人的眼神、面部表情与手势应转为动物可读的眼睑、凝视、嘴喙、颈部、翼和重心组合。表演人物的听、看、等待、迟疑、接话等也需独立处理。保留动作功能而非复制人类面部器官。
-- 道具动作要验证实际接触、支撑和放开，避免只有接近的静态外观。多角色或机位切换时独立确认身份；检测置信度高不保证关节属于正确人物。
-
-### 3.3 真实绑定表优先于推测的层级规则
-
-在实际独立转接试验中，按羽毛层号统一绑定近翼会把原模型的胸部肩底羽错误地带随翅膀，导致衣物穿插。先用原模型的逐羽父级与权重核对，再用同一姿势、同一机位及精确三角面相交检查定位。局部硬抬羽片虽可能避开衣物，却可能引入邻羽的新穿插；优先恢复正确父级，并保留真正正常的覆盖、叠片和贴近接触。试验已见纠正父级后局部真实相交消失，但这是特定羽根及特定运动的结果，不能宣称整只动物、所有动作和所有衣服都已无穿模。后续模型须按自己的真实绑定数据复核，不宜无差别套补丁。
-
-### 3.4 从带噪动捕观测拟合人体动作，再重定向 / Fit latent human motion before retargeting
-
-**新增实施方向，待真实连续片段验证。** 逐帧动捕的关键点和关节角是带噪的观测，不应直接作为目标动物骨架的驱动命令。与根据观测信号拟合可控合成系统的思路相似，应先在人体运动模型中求一条能解释原片、人体实际可做且时间上连续的动作轨迹，再将其转译为目标物种的动作。
-
-1. **区分观测与状态**：保留每一帧的原始关键点、检测置信度、人物归属、相机/镜头切换、实际采样时间和遮挡状态；把骨架关节角、躯干姿态、骨盆、脚底接触等作为待估状态。遮挡、镜头改变和误跟人物不能被当作关节的真实急动。单目观测不足以唯一恢复深度、关节力矩或真实肌肉力，推测项单独标明。
-2. **拟合可信人体运动**：固定各身体段长度和合理的个体尺度，使用人体关节活动范围及关节间联动、连续的运动速度/加速度、支撑/落脚/道具接触与原片可见动作节奏作为约束。可用加权重投影误差或观测误差加速度、加速度变化等平滑正则，以及真实关键动作和相位锚点构成优化目标。根据实际置信度和观测覆盖调整各项权重；角度采用连续或适当的旋转表示。不能因为一条运动曲线更平滑，就认定它比原片更忠实；不同镜头或有真实冲击的动作边界需分别处理。
-3. **低通是诊断和对照，不是最终答案**：在实际采样率下分别保留未经滤波的原始观测、适当低通处理（离线可选零相位，记录截止频率、阶数及边界处理），以及受人体运动约束的拟合结果。对比原片可辨认的急动、甩头、屈膝、骨盆起落、转身、抬手、接物等；不要用单一截止频率消除所有高频变化。检测点的不规则往返抖动、孤立跳帧与真实灵巧动作应按原片证据区分。低置信或完全遮挡处可用模型推断，但须标注不确定性，不能宣称测得。
-4. **转译全身协调，不孤立驱动肢体**：凝视、头部、颈部、胸与骨盆应随原动作的重心、屈膝和节奏协同变化。原动作的身体起伏往往比末端手势更能决定观感；将拟合的动作语义映射到动物时仍需满足目标物种的活动范围、足底支撑、合理躯干和翼配合。颈部等多关节链还应检查实际皮肤/羽毛网格的连续切线和曲率，避免每个骨点都出现一截突兀折角。道具及服装接触需独立验。
-5. **三臂验收**：把同一真实片段的原始观测驱动、低通驱动和约束拟合驱动分别渲染到同一角色、相机、尺度和时间轴，附同步原片。量化观测可见处误差、抖动或无依据的高频往返、动作峰值与发生时刻、关键接触时刻、运动幅度、骨长和关节范围，以及真实模型穿插。正常速度和慢速同时看，尤其检查合理的快动作是否被滤掉。只有更少的非真实颤抖、关键动作与节奏仍在、目标模型约束均通过，才能采纳对应方法。按人、关节、镜头列原测、拟合与缺测覆盖；保存原始轨迹、处理参数、拟合状态、渲染与回退版本。拟合结果不能反过来冒充原始真值。
-
-English: Treat pose-estimator output as noisy observations, not direct animation commands. Fit a latent human-motion trajectory with calibrated segment lengths, human joint limits, temporal dynamics, observed rhythm/key events and contact constraints; then retarget it to the animal's anatomy. Confidence-weighted observation or reprojection errors and appropriate smoothness penalties are candidate terms, not a verified algorithm here. Compare unfiltered observations, low-pass filtering and constrained fitting on the same real clip. Report actual sampling, parameters, jitter reduction, source-visible motion amplitude/timing, contact and continuous mesh checks. Preserve plausible fast motion and flag occlusion uncertainty rather than smoothing indiscriminately. Do not conflate inferred monocular depth or forces with measured quantities. Evaluate coupled head, torso, pelvis and knee motion, not just end-effector targets. This section is a prospective implementation and acceptance contract; no accuracy or completed automated fitting capability is asserted.
-
-#### 相关既有研究（方法参考，尚非本项目已采用实现）
+### 5.2 人体动作拟合与重定向研究
 
 - Gleicher (1998), [Retargeting Motion to New Characters](https://graphics.cs.wisc.edu/Papers/1998/Gle98/)：以时空约束求解动作转接，保原动作频率特征；原主要对象是同骨架结构、不同肢段长度的角色，不能直接保证人到鸟成立。
 - Akhter & Black (CVPR 2015), [Pose-Conditioned Joint Angle Limits for 3D Human Pose Reconstruction](https://www.cv-foundation.org/openaccess/content_cvpr_2015/html/Akhter_Pose-Conditioned_Joint_Angle_2015_CVPR_paper.html)：以动捕数据建立姿态依赖的关节活动范围模型，说明关节范围不应只按独立恒定角度截断；仍须核特定人体及目标动作的适用性。
@@ -84,22 +73,23 @@ English: Treat pose-estimator output as noisy observations, not direct animation
 - Zeng et al. (ECCV 2022), [SmoothNet](https://github.com/cure-lab/SmoothNet)：学习单关节的长程时间关系以改善姿态估计的颤抖，为时序去噪基线；不等同于人体关节范围或地面接触的硬约束。
 - Casiez, Roussel & Vogel (CHI 2012), [1€ Filter](https://gery.casiez.net/1euro/)：根据运动速度调节低通截止频率，权衡抖动和滞后；实时滤波基准，不能以高速度直接判断某帧一定真实，亦不能替代离线约束拟合。
 
-以上为已查作者/会议原始资料。当前不声称已经运行这些外部模型、不引用其精度作为本项目结果；如后续实际采用，另记版本、许可、参数与实测对照。 
+以上为已查作者/会议原始资料。当前不声称已经运行这些外部模型、不引用其精度作为本项目结果；如后续实际采用，另记版本、许可、参数与实测对照。
 
-## 4. 可检验交付合同
+## 6. 经验、验证等级与当前能力边界
 
-每条镜头建议保存：
-```json
-{"shot_id":"fictional-shot-001","source":{"sha256":"<source hash>","timebase":"<actual PTS>","start_s":0,"end_s":6},"characters":[{"track_id":"lead","rig_version":"<pinned version>","annotations":"<versioned joint observations>","contacts":"<foot/object contact intervals>","retarget":"<mapping and constraints>"}],"render":{"variant":"pilot","fps":30,"width":1080,"height":1920,"audio_mode":"silent"},"qa":{"decode":"pending","motion_match":"pending","silhouette":"pending","collision":"pending","human_review":"pending"}}
-```
-这是 JSON 合同示例，无真实素材、账号或声音。
+真实项目已经制作并验收过 26.4 s、30 fps、792 个独立解码帧的无声版本，以及新的独立静模和短运动先导。旧版即使通过若干几何数值仍被指出羽翼如刀片、头颈或服装不自然，故后续按本手册分部诊断。下列数值为特定先导，不是通用性能保证。
 
-验收闸门：先同机位同光照前后对照、关键帧/正常速度/半速连播；逐帧核观察与补值、脚底位置、羽缘剪影、肩翼折角、脸部遮挡、衣服穿插、各角色节奏；再检查镜头推拉/扫光、亮度、观感与观众重点。完整成片须核真实解码帧数、时长、音轨策略及可编辑源/版本回执。局部真实先导通过不代表全片、真实设备或生物力学模型全部通过。
+- 某白鹅静模四视全身 IoU .951/.942/.949/.860；前斜头喙 .738、可见翼 .671、足 .587，整体尚不代表定装完成。另一改版斜翼 .669→.711 却背翼 .701→.617，已撤回。每侧各481个翼内面抽样的翼衣中位间距10→1.19模型毫米，首次贴近产生1,035对相交三角；局部退让后重新打开工程静态翼衣/翼身未检出相交。动态压力、回弹和全翼距离仍需验证。
+- 实际改动曾暴露已固定骨长但渲染层羽轴被拉五倍、抽查未发现全片碰撞、低频采样丢失真快动作、只看主角致其他角色变差。对应的处理是定位几何层级、全帧接触检测、回到原视频逐帧、各角色多角度独立复审，而非追求数值好看。
 
-### 实践结果与剩余风险
+### 6.1 三个不同的可复现性证据等级
+|等级|实验|当前证据与限制|
+|---|---|---|
+|A 同源代码重跑|干净目录用原标定参数、原源码，不直接打开成品网格|6.2 Astra Ultra 用 Blender 4.3.2 CPU Cycles 重建同角色，12张1254×1254解码RGBA逐像素一致，求值网格1,262,384顶点/2,264,162三角形的坐标与索引哈希一致，32行分区指标及静态接触一致。**不是独立建模能力证明。**|
+|B 参数泛化|已有程序改变指定几何，核不同网格和保护区域|合成短颈圆颊变体冠顶四视下降30px，正脸宽65→79px，衣领以下四视 IoU 1.000，静态翼衣/翼身未检出交面。验证有限可控参数，不证明未见角色的完整拟合。|
+|C 独立参考重建|隔离执行者仅取得合法原参考、通用验收和方法，不给原角色源码、网格、标定数值、目标实渲；独立写新几何、冻结后盲比认可基准|新角色独立试验已真实生成新网格、五轮改进；四视全身 IoU .868/.748/.815/.707，局部斜头 .465、侧翼 .416；肩根、翼体积、脸和足未通过。另一次隔离同参考从零建模尚在测试。不能称已达到认可基准。|
 
-独立三鹅项目已实际输出高精竖屏无声样片及全段 26.4 s、30 fps / 792 不同解码帧；版本迭代曾改善肩羽穿插、横挡和遮脸，并保留动态运镜/扫光。此前对照测出局部羽片仍偏厚、近肩覆羽穿插、部分动作像人类臂展过大和羽缘像硬片；因此须保留这些失败样本，下一轮分别验证翼关节局部修正与全身鹅式重定向。不将本经验等同于已完成通用自动化模块，不保证每个角色的所有关节已通过。新的多人动作提取仍在独立先导验证，待真实交付再更新本文件。
+公开通用可执行组件：[tools/reference_model_qa/](tools/reference_model_qa/)（RGBA视角对照、连续比例变形及合成测试）。当使用其他模型独立重建时，应从同一批准参考开始，保留自行编写的代码、网格、相机、各视角实渲、部位指标和失败证据，冻结候选后由独立评估者判定。只有 C 级实证通过才称方法已能脱离原人工标定泛化。不要把旧代码重跑、纯静模或技术通过混作独立艺术建模和全片通过。
 
 ## English summary
-
-The workflow is a design contract, not an implemented feature of the current demo. Pin source video, PTS, character identities, asset versions and permissions; track each performer independently, with visible/inferred/missing observations, foot contacts, joint trajectories, velocity/acceleration peaks and timing. Monocular footage cannot uniquely recover 3D pose or force. Rebuild anatomical proportions and joints rather than stretching a mesh; retarget motion semantics using species-appropriate limits, IK, body-weight transfer and feather/cloth deformation. Separate visual approval, geometric collisions, anatomically plausible motion, temporal fidelity, camera and lighting. Generate multi-view design references per meaningful key action, then compare real renders of the same editable model in matching views; keep generative references separate from measurements. Evaluate anatomically plausible motion and perceived amplitude separately using body-normalized displacement, projected silhouette and timing; compensate through coordinated neck, trunk, footwork, weight shift and wing motion rather than copying human centimetres. Treat detected human poses as noisy observations; compare raw, low-pass, and anatomically and temporally constrained latent-human-motion fits before animal retargeting, measuring preservation of genuinely fast actions and whole-body coordination. Inspect actual feather-parent bindings and exact contact geometry. Use same-camera comparisons and complete decode checks. Keep short verified pilots and edit-ready assets, distinguish real measurements from assumptions, cite only research actually applied, and preserve originals. Private media, personal records and credentials must not be committed to the public repository.
+Use healthy approved multi-view references for each character, scene and prop. Build continuous editable geometry, volumetric feathers and independent clothing rather than stretching rejected meshes. Compare locked-camera clay/shaded/ID renders per feature and view. Treat pose detections as noisy observations: compare raw, low-pass and anatomically constrained human-state fits before species retargeting. Preserve real fast movements, coupled head/trunk/pelvis and footwork, and infer occluded motion only with stated uncertainty. Constrain anatomy and contact while matching perceived motion in normalized body units. Separate static and dynamic contact, visual quality and geometric metrics, camera/lighting and compression. Verify real decoded frames, timing and reproducibility, and keep failures. Source-code replay, parameter variation and blind reference-only reconstruction are distinct evidence tiers; a genuine cross-model independently rebuilt quality match is not yet established. This is a workflow contract, not an implemented automatic pipeline.
