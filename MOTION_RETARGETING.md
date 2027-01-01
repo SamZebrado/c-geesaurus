@@ -58,6 +58,17 @@ For each character, align matched rendered/reference views and overlay silhouett
 
 English: Treat pose-estimator output as noisy observations, not direct animation commands. Fit a latent human-motion trajectory with calibrated segment lengths, human joint limits, temporal dynamics, observed rhythm/key events and contact constraints; then retarget it to the animal's anatomy. Confidence-weighted observation or reprojection errors and appropriate smoothness penalties are candidate terms, not a verified algorithm here. Compare unfiltered observations, low-pass filtering and constrained fitting on the same real clip. Report actual sampling, parameters, jitter reduction, source-visible motion amplitude/timing, contact and continuous mesh checks. Preserve plausible fast motion and flag occlusion uncertainty rather than smoothing indiscriminately. Do not conflate inferred monocular depth or forces with measured quantities. Evaluate coupled head, torso, pelvis and knee motion, not just end-effector targets. This section is a prospective implementation and acceptance contract; no accuracy or completed automated fitting capability is asserted.
 
+#### 相关既有研究（方法参考，尚非本项目已采用实现）
+
+- Gleicher (1998), [Retargeting Motion to New Characters](https://graphics.cs.wisc.edu/Papers/1998/Gle98/)：以时空约束求解动作转接，保原动作频率特征；原主要对象是同骨架结构、不同肢段长度的角色，不能直接保证人到鸟成立。
+- Akhter & Black (CVPR 2015), [Pose-Conditioned Joint Angle Limits for 3D Human Pose Reconstruction](https://www.cv-foundation.org/openaccess/content_cvpr_2015/html/Akhter_Pose-Conditioned_Joint_Angle_2015_CVPR_paper.html)：以动捕数据建立姿态依赖的关节活动范围模型，说明关节范围不应只按独立恒定角度截断；仍须核特定人体及目标动作的适用性。
+- Shimada et al. (SIGGRAPH Asia 2020), [PhysCap](https://vcai.mpi-inf.mpg.de/projects/PhysCap/)：单目观测、时空一致的逆运动学和物理优化结合，考虑脚地接触、重力与生物力学合理性；其单人假设、跟踪和环境条件不一定适用于多人遮挡舞台。
+- Rempe et al. (ICCV 2021), [HuMoR](https://geometry.stanford.edu/projects/humor/)，[原论文方法](https://openaccess.thecvf.com/content/ICCV2021/papers/Rempe_HuMoR_3D_Human_Motion_Model_for_Robust_Pose_Estimation_ICCV_2021_paper.pdf)，[补充 §8–9](https://geometry.stanford.edu/projects/humor/supp.html)：从带噪、部分可见观测拟合人体运动先验与接触；补充展示复杂舞蹈、高加速度及窗口接续，也展示严重遮挡和错检失败。此为潜在人体动作拟合最直接的参照；不将其学习先验称为完整生物力学真值。
+- Zeng et al. (ECCV 2022), [SmoothNet](https://github.com/cure-lab/SmoothNet)：学习单关节的长程时间关系以改善姿态估计的颤抖，为时序去噪基线；不等同于人体关节范围或地面接触的硬约束。
+- Casiez, Roussel & Vogel (CHI 2012), [1€ Filter](https://gery.casiez.net/1euro/)：根据运动速度调节低通截止频率，权衡抖动和滞后；实时滤波基准，不能以高速度直接判断某帧一定真实，亦不能替代离线约束拟合。
+
+以上为已查作者/会议原始资料。当前不声称已经运行这些外部模型、不引用其精度作为本项目结果；如后续实际采用，另记版本、许可、参数与实测对照。 
+
 ## 4. 可检验交付合同
 
 每条镜头建议保存：
