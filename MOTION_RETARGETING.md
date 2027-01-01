@@ -31,6 +31,10 @@
 3. **实际同姿渲染**：使用同一个可编辑三维模型，在每个对应视角设置匹配的相机、尺度、姿态和光照；逐角并排比较生成参考与真实模型渲染。角色轮廓、羽毛层次、关节走向、接触位置、表情与可辨认的动作方向应分别验收。不要镜像、换机位、用滤镜或裁切来掩盖模型问题，也不要用生成图代替实渲。
 4. **连续动作验收**：参考图只负责关键姿态的方向和审美；关键动作之间仍落实连续轨迹、真实快动作与检测异常区分、速度和节奏、支撑/道具接触、几何穿插、逐帧身份核对。最终以可编辑源、实际连续渲染及正常速度和半速回放为依据。单一关键帧或几张生成图不是整段动画通过的证据。
 
+**逐角色像素级形状验收（新增要求，待实际批量验证）**：同一人设的每个角色、每个关键姿态分别输出无损高分辨率实渲和参考对照，不只挑主角。校准相机、姿态、尺度和可见标记后叠加轮廓蒙版；记录 silhouette IoU、边缘距离（像素及身长归一）、头颈中线、颈背曲率、关键比例及遮挡差异。明确分辨率、对齐基准和允许的刚性/尺度变换，不以非刚性变形参考或目标来消除真实偏差。颜色和纹理差异受生成参考、光线、遮挡及材质影响，需要分别诊断；像素差不等同模型错误，生成图也不是真实三维扫描。把同机位未压缩实渲与编码后的解码帧比较，分离网格/蒙皮/羽毛造型问题、灯光采样及视频缩放压缩；放大图像不是增加模型细节。保留每位角色的前后叠图、量化结果和未过项目，不能用单个代表角色或漂亮视角替代全部验收。
+
+For each character, align matched rendered/reference views and overlay silhouettes; report IoU, boundary distances in pixels and normalized units, neck/back shape and landmark proportions. Compare lossless stills with decoded video to separate asset quality from compression, lighting and sampling. Do not use nonrigid alignment to hide mesh errors or assume generated pixels are ground truth.
+
 ### 3.2 解剖约束与观看感受的双重验收
 
 - **不要照搬厘米**：人体的 5 cm 肩位移与鹅体的 5 cm 并不必然具有相同视觉强度。源与目标各自以稳定的身体、头部或肢体尺度归一，比较相对位移、局部角度、画面轮廓变化、速度峰和动作时序；显式标注使用的尺度、投影相机与遮挡范围。
