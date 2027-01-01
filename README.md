@@ -49,6 +49,12 @@ What works today.
 
 [可复用的成片复审提示词 / Reusable final-video review prompt](docs/video-review-prompt.md)：以完整导出为准，核对几何、叙事、声音与证据，边修边验，最后整片复审。
 
+## 对话戏镜头语言与剪辑节奏 / Dialogue cinematography
+
+[短剧对话镜头专题](docs/dialogue-cinematography.md)：景别、正反打、反应镜头、机内运镜、声画错接及节拍驱动的分镜、测试与验收；附公开影视理论、短剧研究及可追加案例记录。此为制作知识专题，非 Demo 已实现的自动剪辑功能。
+
+[Dialogue cinematography and editing rhythm](docs/dialogue-cinematography.md): research, a reusable shot-planning and review workflow, and a fictional test scene; not implemented automation.
+
 ## 音乐与声音演示
 Audio and music demos.
 
