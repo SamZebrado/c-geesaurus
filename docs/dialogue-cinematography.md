@@ -81,6 +81,10 @@
 
 状态：2027-01-01 初版，已检索并核相关公开来源，未裁剪或生成任何视频，未修改现有剧本、人物或运行中的生产工程，未做用户观众实验。所有秒数示例均为设计参数，而非已验证最佳值。
 
+### 公开创作案例：从叙事期待检查剪辑（BV1Mx2azBEcV）
+
+微光丨Glimmer，[《替法老疼的人，是怎么做出来的？设计思路分享》](https://www.bilibili.com/video/BV1Mx2azBEcV/)（2027-01-01，3:31）。约00:39展示原创故事构思，01:48展示叙事期待的起伏、假高潮与第二高潮，02:37展示被否定的早期候选。可迁移的实践参考：在分镜案例表加入观众当前预期、伏笔位置、信息何时改变、剪切原因与回撤记录；先验证故事是否能被新观众复述，再验证视觉和技术。该视频是创作者经验，不是留存率的因果实验；不复制其故事、角色、造型、动作、画面或音乐。
+
 ## English quick reference
 
 Research-informed production guidelines, not implemented automation. Modern continuity editing can combine changes in framing, reaction shots, camera moves and independently timed dialogue cuts. Aktaş (2026) reports a 2.31 s mean shot length for ten ReelShort opening episodes; this is descriptive, not a universal optimum. Use a motivated beat rather than a timer, preserve geography, eye lines, actions, props and dialogue continuity, and retain important holds. For tests, compare fewer cuts, motivated cuts, and camera movement on the same performance and audio. Record actual shot boundaries, duration distributions, motivations, timecodes, continuity and audience comprehension. All example timelines are fictional and untested. Public sources are linked; no private media, real story assets, credentials or personal records belong in this repository.
